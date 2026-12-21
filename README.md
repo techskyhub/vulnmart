@@ -27,6 +27,8 @@ Access at: `http://localhost:8080`
 
 Admin panel: `http://localhost:8080/admin/`
 
+The stack runs three containers: the web app, a MySQL database, and an isolated worker — with no network, credentials, or host access — that executes the command-injection lab's shell commands, so an exploit stays contained.
+
 Training aids (hint banners and the query log) are **off by default** for a clean, realistic site. Turn them on in **Admin → Training Settings** (`/admin/settings.php`).
 
 ---
@@ -58,23 +60,8 @@ Each vulnerability is individually configurable in **Admin → Training Settings
 
 ---
 
-## Shipment Tracking Command-Injection Lab
-
-The public tracker at `http://localhost:8080/track.php` is reachable without signing in. It uses fictional shipment records, and its Low / Medium / Hard behavior is controlled from the **Training Settings** page.
-
-The vulnerable Low and partially filtered Medium lookups run in a separate worker container with no network, no database credentials, and no host mounts. Hard validates the tracking-code format and performs a direct fixture lookup. Container isolation is the security boundary for the intentionally vulnerable path.
-
-For a local Commix demonstration, start the stack and run:
-
-```bash
-docker compose up -d --build
-commix -u "http://127.0.0.1:8080/track.php?tracking=VM-DEMO-1001" --os-cmd="whoami" --batch
-```
-
----
-
 ## For Educational Use Only
 
 This application is intentionally vulnerable. Never deploy on a public network.
 
-A self-contained lab for practicing and teaching web application penetration testing. Developed by TechSky - Security Research Team.
+A self-contained lab for practicing and teaching web application penetration testing. Developed by TechSky — Security Research Team.

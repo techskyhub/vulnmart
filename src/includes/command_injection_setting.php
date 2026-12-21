@@ -5,12 +5,12 @@
  *  existing difficulty selections and all other data are preserved. */
 function ensureCommandInjectionSetting(mysqli $conn): void {
     $conn->query("INSERT IGNORE INTO settings (page, difficulty, description, show_hints, show_query_log)
-                  VALUES ('cmd_injection', 'low', 'Public shipment tracking \u2014 OS command injection training lab', 1, 0)");
+                  VALUES ('cmd_injection', 'low', 'Public shipment tracking — OS command injection training lab', 1, 0)");
 }
 
 function ensureAccessControlSetting(mysqli $conn): void {
     $conn->query("INSERT IGNORE INTO settings (page, difficulty, description, show_hints, show_query_log)
-                  VALUES ('bac', 'low', 'order ?id= + /admin/users.php \u2014 IDOR & Forced Browsing (Broken Access Control)', 1, 1)");
+                  VALUES ('bac', 'low', 'order ?id= + /admin/users.php — IDOR & Forced Browsing (Broken Access Control)', 1, 1)");
 }
 
 function ensureTrainingSettings(mysqli $conn): void {

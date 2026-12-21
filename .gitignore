@@ -9,7 +9,3 @@ src/uploads/*
 Thumbs.db
 .idea/
 .vscode/
-
-# Python bytecode
-__pycache__/
-*.pyc
