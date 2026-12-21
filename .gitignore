@@ -1,0 +1,15 @@
+# Runtime upload artifacts from the file-upload exercise — keep the folder's .htaccess only
+src/uploads/*
+!src/uploads/.htaccess
+
+# Local env / editor / OS cruft
+.env
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Python bytecode
+__pycache__/
+*.pyc

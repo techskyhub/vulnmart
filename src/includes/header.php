@@ -103,6 +103,7 @@ if ($_cats) {
             <?= $c['icon'] ?> <?= htmlspecialchars($c['name']) ?>
         </a>
         <?php endforeach; ?>
+        <a href="/track.php" class="cat-nav-link">📦 Track Shipment</a>
         <?php if (isAdmin()): ?>
         <a href="/admin/index.php" class="cat-nav-link cat-nav-admin">🛡 Admin Panel</a>
         <a href="/admin/users.php" class="cat-nav-link cat-nav-admin">👥 Users</a>

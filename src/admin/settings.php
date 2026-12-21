@@ -1,11 +1,13 @@
 <?php
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/command_injection_setting.php';
 $pageTitle = 'Training Settings';
 
 if (!isAdmin()) redirect('/login.php');
 
 $conn    = getDB();
+ensureTrainingSettings($conn);
 $message = null;
 
 // Handle difficulty update
@@ -49,22 +51,30 @@ if ($res) while ($r = $res->fetch_assoc()) $settings[$r['page']] = $r;
 $hints_on = (int)($settings['global']['show_hints']     ?? 1);
 $qlog_on  = (int)($settings['global']['show_query_log'] ?? 1);
 
+$levelLabel = [
+    'low'    => 'Low — Fully vulnerable',
+    'medium' => 'Medium — Partial mitigation',
+    'hard'   => 'Hard — Secured',
+];
+$ALL = ['low','medium','hard'];
+$LH  = ['low','hard'];
 $vuln_info = [
-    'search'   => ['icon'=>'🔍', 'title'=>'Search Page',        'type'=>'GET ?q=',         'technique'=>'Error-based + UNION-based'],
-    'product'  => ['icon'=>'📦', 'title'=>'Product Detail',     'type'=>'GET ?id=',         'technique'=>'UNION-based + Boolean Blind'],
-    'login'    => ['icon'=>'🔐', 'title'=>'Login Page',         'type'=>'POST username=',   'technique'=>'Authentication Bypass'],
-    'profile'  => ['icon'=>'👤', 'title'=>'Profile Page',       'type'=>'GET ?user=',       'technique'=>'Time-based Blind'],
-    'orders'   => ['icon'=>'📋', 'title'=>'Orders Page',        'type'=>'Session username', 'technique'=>'Second-Order SQLi'],
-    'category' => ['icon'=>'🏷', 'title'=>'Category Page',      'type'=>'X-Forwarded-For',  'technique'=>'Header-based Injection'],
-    'admin'    => ['icon'=>'🛡', 'title'=>'Admin Panel Search', 'type'=>'POST search=',     'technique'=>'Stacked Queries'],
-    'fileops'  => ['icon'=>'📁', 'title'=>'File Operations',     'type'=>'GET receipt=',     'technique'=>'LOAD_FILE + INTO OUTFILE'],
-    'api_search'=>['icon'=>'🔌', 'title'=>'API Search Endpoint', 'type'=>'POST JSON body',   'technique'=>'JSON Injection'],
-    'recommend' =>['icon'=>'🍪', 'title'=>'Recommendations',     'type'=>'Cookie header',     'technique'=>'Cookie-based Injection'],
-    'xss'       =>['icon'=>'💥', 'title'=>'Product Reviews',     'type'=>'GET search= / POST', 'technique'=>'XSS (Reflected + Stored)'],
-    'csrf'      =>['icon'=>'🔄', 'title'=>'Account Settings',    'type'=>'POST (no token)',    'technique'=>'CSRF'],
-    'upload'    =>['icon'=>'📎', 'title'=>'File Upload',          'type'=>'POST multipart',     'technique'=>'Insecure File Upload'],
-    'checkout'  =>['icon'=>'💳', 'title'=>'Checkout',            'type'=>'POST hidden fields',  'technique'=>'Business Logic Flaws'],
-    'bac'       =>['icon'=>'🚪', 'title'=>'Access Control',      'type'=>'?id= / /admin/users', 'technique'=>'IDOR + Forced Browsing'],
+    'search'   => ['icon'=>'🔍', 'title'=>'Search Page',        'type'=>'GET ?q=',         'technique'=>'Error-based + UNION-based',   'levels'=>$ALL],
+    'product'  => ['icon'=>'📦', 'title'=>'Product Detail',     'type'=>'GET ?id=',         'technique'=>'UNION-based + Boolean Blind', 'levels'=>$ALL],
+    'login'    => ['icon'=>'🔐', 'title'=>'Login Page',         'type'=>'POST username=',   'technique'=>'Authentication Bypass',       'levels'=>$ALL],
+    'profile'  => ['icon'=>'👤', 'title'=>'Profile Page',       'type'=>'GET ?user=',       'technique'=>'Time-based Blind SQLi + IDOR', 'levels'=>$ALL],
+    'orders'   => ['icon'=>'📋', 'title'=>'Orders Page',        'type'=>'Session username', 'technique'=>'Second-Order SQLi',           'levels'=>$ALL],
+    'category' => ['icon'=>'🏷', 'title'=>'Category Page',      'type'=>'X-Forwarded-For',  'technique'=>'Header-based Injection',       'levels'=>$ALL],
+    'admin'    => ['icon'=>'🛡', 'title'=>'Admin Panel Search', 'type'=>'POST search=',     'technique'=>'Stacked Queries',             'levels'=>$ALL],
+    'fileops'  => ['icon'=>'📁', 'title'=>'File Operations',     'type'=>'GET receipt=',     'technique'=>'LOAD_FILE + INTO OUTFILE',    'levels'=>$ALL],
+    'api_search'=>['icon'=>'🔌', 'title'=>'API Search Endpoint', 'type'=>'POST JSON body',   'technique'=>'JSON Injection',              'levels'=>$ALL],
+    'recommend' =>['icon'=>'🍪', 'title'=>'Recommendations',     'type'=>'Cookie header',     'technique'=>'Cookie-based Injection',     'levels'=>$ALL],
+    'xss'       =>['icon'=>'💥', 'title'=>'Product Reviews',     'type'=>'GET search= / POST', 'technique'=>'XSS (Reflected + Stored)',  'levels'=>$LH],
+    'csrf'      =>['icon'=>'🔄', 'title'=>'Account Settings',    'type'=>'POST (no token)',    'technique'=>'CSRF',                      'levels'=>$LH],
+    'upload'    =>['icon'=>'📎', 'title'=>'File Upload',          'type'=>'POST multipart',     'technique'=>'Insecure File Upload',     'levels'=>$LH],
+    'checkout'  =>['icon'=>'💳', 'title'=>'Checkout',            'type'=>'POST hidden fields',  'technique'=>'Business Logic Flaws',    'levels'=>$LH],
+    'bac'       =>['icon'=>'🚪', 'title'=>'Access Control',      'type'=>'?id= / /admin/users', 'technique'=>'IDOR + Forced Browsing',  'levels'=>$ALL],
+    'cmd_injection'=>['icon'=>'📦', 'title'=>'Track Shipment', 'type'=>'GET ?tracking=', 'technique'=>'OS Command Injection',          'levels'=>$ALL],
 ];
 
 include __DIR__ . '/../includes/header.php';
@@ -195,7 +205,7 @@ include __DIR__ . '/../includes/header.php';
 <!-- PER-PAGE DIFFICULTY -->
 <div class="admin-grid">
     <?php foreach ($vuln_info as $page => $info): ?>
-    <?php $current = $settings[$page]['difficulty'] ?? 'low'; ?>
+    <?php $current = $settings[$page]['difficulty'] ?? 'low'; if (!in_array($current, $info['levels'], true)) $current = 'hard'; ?>
     <div class="admin-card">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
             <span style="font-size:20px;"><?= $info['icon'] ?></span>
@@ -209,9 +219,9 @@ include __DIR__ . '/../includes/header.php';
         <form method="POST" style="display:flex;gap:8px;align-items:center;">
             <input type="hidden" name="page" value="<?= htmlspecialchars($page) ?>">
             <select name="difficulty" class="diff-select" style="margin:0;flex:1;">
-                <option value="low"    <?= $current==='low'    ?'selected':'' ?>>Low — Raw (No Filter)</option>
-                <option value="medium" <?= $current==='medium' ?'selected':'' ?>>Medium — Basic Filter</option>
-                <option value="hard"   <?= $current==='hard'   ?'selected':'' ?>>Hard — Prepared Stmt</option>
+                <?php foreach ($info['levels'] as $lvl): ?>
+                <option value="<?= $lvl ?>" <?= $current===$lvl?'selected':'' ?>><?= $levelLabel[$lvl] ?></option>
+                <?php endforeach; ?>
             </select>
             <button type="submit" class="btn btn-primary btn-sm">Set</button>
         </form>
@@ -248,7 +258,7 @@ include __DIR__ . '/../includes/header.php';
         <thead><tr><th>Page</th><th>Vulnerability Type</th><th>Injection Point</th><th>Difficulty</th></tr></thead>
         <tbody>
             <?php foreach ($vuln_info as $page => $info): ?>
-            <?php $current = $settings[$page]['difficulty'] ?? 'low'; ?>
+            <?php $current = $settings[$page]['difficulty'] ?? 'low'; if (!in_array($current, $info['levels'], true)) $current = 'hard'; ?>
             <tr>
                 <td><strong><?= $info['icon'] ?> <?= $info['title'] ?></strong></td>
                 <td><?= $info['technique'] ?></td>

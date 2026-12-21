@@ -75,7 +75,7 @@ $diff = getDifficulty('orders');
     <div class="login-box">
         <h1>Create account</h1>
 
-<?php if ($diff === 'low'): ?>
+<?php if (showHints() && $diff === 'low'): ?>
 <div class="alert alert-info" style="font-size:12px;">
     💡 <strong>Second-Order Stage 1:</strong> Register with a malicious username.<br>
     The username is safely stored (escaped), but will fire when <code>orders.php</code> re-uses it raw.<br>

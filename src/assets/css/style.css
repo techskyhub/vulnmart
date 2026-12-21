@@ -465,6 +465,20 @@ button, input, select { font-family: inherit; }
     border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(255,153,0,.2);
 }
+.form-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+}
+.form-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255,153,0,.2);
+}
 
 .btn {
     display: inline-block;

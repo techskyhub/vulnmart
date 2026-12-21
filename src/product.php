@@ -129,6 +129,16 @@ include __DIR__ . '/includes/header.php';
     <?php endif; ?>
 </div>
 
+<?php if (showHints() && $diff === 'low'): ?>
+<div class="alert alert-warning" style="font-size:12px;">
+    🔴 <strong>SQLi:</strong> the product <code>id</code> is placed directly into the query. UNION-based extraction works and MySQL errors are visible.
+</div>
+<?php elseif (showHints() && $diff === 'medium'): ?>
+<div class="alert alert-warning" style="font-size:12px;">
+    🟠 <strong>MEDIUM:</strong> basic filtering is applied to <code>id</code>, but the value is still concatenated into the query — injection is harder, not eliminated.
+</div>
+<?php endif; ?>
+
 <?php if ($sqlError): ?>
 <div class="sql-error-box"><span class="sql-label">MySQL Error</span><?= htmlspecialchars($sqlError) ?></div>
 <?php endif; ?>
@@ -286,7 +296,7 @@ include __DIR__ . '/includes/header.php';
     <div class="no-results-icon">🔍</div>
     <h3>Product not found</h3>
     <p>ID: <code><?= htmlspecialchars($id) ?></code></p>
-    <?php if ($diff === 'low'): ?>
+    <?php if (showHints() && $diff === 'low'): ?>
     <p style="margin-top:8px;font-size:12px;color:var(--text-muted);">
         Try: <code>?id=1 UNION SELECT 1,username,password,4,5,6,7,8,9,10,11 FROM users-- -</code>
     </p>

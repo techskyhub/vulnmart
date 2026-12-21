@@ -87,7 +87,7 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<?php if ($diff === 'low'): ?>
+<?php if (showHints() && $diff === 'low'): ?>
 <div class="alert alert-warning" style="font-size:12px;">
     🔴 <strong>STACKED QUERIES:</strong> Admin search uses <code>multi_query()</code> — stacked statements execute.<br>
     Try: <code>laptop'; INSERT INTO users (username,password,email,role) VALUES ('pwned','pass','p@x.com','admin')-- -</code><br>
@@ -107,14 +107,14 @@ include __DIR__ . '/../includes/header.php';
 <div style="background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:20px;">
     <h2 style="font-size:16px;font-weight:700;margin-bottom:12px;">Product Search</h2>
     <form method="POST" style="display:flex;gap:8px;margin-bottom:12px;">
-        <input type="text" name="admin_search" placeholder="Search products (injection point)"
+        <input type="text" name="admin_search" placeholder="Search products<?= showHints() ? ' (injection point)' : '' ?>"
                value="<?= htmlspecialchars($_POST['admin_search'] ?? '') ?>"
                style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:4px;font-family:inherit;font-size:14px;">
         <button type="submit" class="btn btn-primary" style="width:auto;">Search</button>
     </form>
     <?php if (!empty($searchRes)): ?>
     <table class="data-table">
-        <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Data (UNION target)</th></tr></thead>
+        <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Data<?php if (showHints()): ?> (UNION target)<?php endif; ?></th></tr></thead>
         <tbody>
             <?php foreach ($searchRes as $r): ?>
             <tr>
@@ -127,7 +127,7 @@ include __DIR__ . '/../includes/header.php';
         </tbody>
     </table>
     <?php endif; ?>
-    <?php if (showQueryLog() && $queryLog): ?>
+    <?php if (showQueryLog() && $queryLog && $diff !== 'hard'): ?>
     <div class="sql-error-box" style="margin-top:12px;border-left-color:#1565C0;">
         <span class="sql-label">Query Log</span><?= htmlspecialchars($queryLog) ?>
     </div>

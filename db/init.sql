@@ -221,7 +221,8 @@ INSERT INTO settings (page, difficulty, description, show_hints, show_query_log)
 ('csrf',      'low', 'POST profile update — No CSRF token protection',       1, 1),
 ('upload',    'low', 'POST file — No server-side file type validation',      1, 1),
 ('checkout',  'low', 'POST checkout — Price manipulation, coupon reuse, negative qty', 1, 0),
-('bac',       'low', 'order ?id= + /admin/users.php — IDOR & Forced Browsing (Broken Access Control)', 1, 1);
+('bac',       'low', 'order ?id= + /admin/users.php — IDOR & Forced Browsing (Broken Access Control)', 1, 1),
+('cmd_injection', 'low', 'Public shipment tracking — OS command injection training lab', 1, 0);
 
 -- ============================================================
 -- FILE privilege for the fileops.php training exercise

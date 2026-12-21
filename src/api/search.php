@@ -94,6 +94,11 @@ if (showHints() && $diff === 'low') {
         'attack_dump'   => '{"q":"\' OR \'1\'=\'1"}',
         'burp_tip'      => 'Intercept this POST request in Burp Repeater and modify the JSON body'
     ];
+} elseif (showHints() && $diff === 'medium') {
+    $response['_hint'] = [
+        'vulnerability' => 'The q value is escaped but still concatenated into the query',
+        'note'          => 'Quote-based payloads are blocked; the value still reaches the LIKE clause, so injection is harder but not eliminated'
+    ];
 }
 
 echo json_encode($response, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);

@@ -70,6 +70,16 @@ include __DIR__ . '/includes/header.php';
     <?php endif; ?>
 </div>
 
+<?php if (showHints() && $diff === 'low'): ?>
+<div class="alert alert-warning" style="font-size:12px;">
+    🔴 <strong>SQLi:</strong> the search term is concatenated into the query and MySQL errors are shown — error-based and UNION-based extraction both work.
+</div>
+<?php elseif (showHints() && $diff === 'medium'): ?>
+<div class="alert alert-warning" style="font-size:12px;">
+    🟠 <strong>MEDIUM:</strong> <code>addslashes()</code> escapes quotes, but the value is still concatenated inside a <code>LIKE</code> clause — injection is harder, not eliminated.
+</div>
+<?php endif; ?>
+
 <!-- SQL Error (LOW difficulty) -->
 <?php if ($sqlError): ?>
 <div class="sql-error-box">

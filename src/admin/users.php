@@ -1,10 +1,12 @@
 <?php
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/command_injection_setting.php';
 $pageTitle = 'User Management';
 
 if (!isLoggedIn()) redirect('/login.php');
 
+ensureAccessControlSetting(getDB());
 $diff = getDifficulty('bac');
 
 // ================================================================
@@ -21,11 +23,12 @@ $diff = getDifficulty('bac');
 // HARD:   Proper server-side isAdmin() check — forced browsing blocked
 //         with a redirect, exactly like the other admin pages.
 // ================================================================
+$denied = false;
 if ($diff === 'hard') {
-    if (!isAdmin()) redirect('/login.php');
+    if (!isAdmin()) $denied = true;
 } elseif ($diff === 'medium') {
     $clientRole = $_COOKIE['role'] ?? ($_GET['admin'] ?? '');
-    if ($clientRole !== 'admin' && $clientRole !== '1') redirect('/');
+    if ($clientRole !== 'admin' && $clientRole !== '1') $denied = true;
 }
 // low: no check beyond isLoggedIn()
 
@@ -33,7 +36,7 @@ $conn    = getDB();
 $message = null;
 
 // Privileged actions — reachable by anyone who passed the gate above
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if (!$denied && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['promote'])) {
         $uid = (int)$_POST['promote'];
         $conn->query("UPDATE users SET role='admin' WHERE id={$uid}");
@@ -56,8 +59,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $users = [];
-$res = $conn->query("SELECT id, username, email, role, created_at FROM users ORDER BY id");
-if ($res) while ($r = $res->fetch_assoc()) $users[] = $r;
+if (!$denied) {
+    $res = $conn->query("SELECT id, username, email, role, created_at FROM users ORDER BY id");
+    if ($res) while ($r = $res->fetch_assoc()) $users[] = $r;
+}
 
 include __DIR__ . '/../includes/header.php';
 ?>
@@ -71,6 +76,14 @@ include __DIR__ . '/../includes/header.php';
     </div>
     <?php endif; ?>
 </div>
+
+<?php if ($denied): ?>
+<div class="no-results">
+    <div class="no-results-icon">🔒</div>
+    <h3>Access denied</h3>
+    <p>Admin privileges are required to manage users.</p>
+</div>
+<?php else: ?>
 
 <?php if (showHints() && $diff === 'low'): ?>
 <div class="alert alert-warning" style="font-size:12px;">
@@ -120,6 +133,8 @@ include __DIR__ . '/../includes/header.php';
 <div class="sql-error-box" style="margin-top:16px;">
     <span class="sql-label">Access Log</span><?= htmlspecialchars("[" . strtoupper($diff) . "] /admin/users.php reached by session user_id=" . ((int)$_SESSION['user_id']) . " role=" . ($_SESSION['role'] ?? 'user')) ?>
 </div>
+<?php endif; ?>
+
 <?php endif; ?>
 
 <?php include __DIR__ . '/../includes/footer.php'; ?>

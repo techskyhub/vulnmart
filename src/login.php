@@ -118,11 +118,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
         <?php endif; ?>
 
-        <?php if (showHints() && $diff !== 'hard'): ?>
+        <?php if (showHints() && $diff === 'low'): ?>
         <div class="alert alert-warning" style="font-size:12px;margin-bottom:14px;">
-            🔴 <strong>LOW — USERNAME ENUMERATION:</strong> Different errors for wrong user vs wrong password<br>
-            🔴 <strong>LOW — AUTH BYPASS:</strong> Try username: <code>admin'-- -</code> (any password)<br>
-            Or: <code>' OR '1'='1'-- -</code>
+            🔴 <strong>LOW — USERNAME ENUMERATION:</strong> different errors reveal whether a username exists.<br>
+            🔴 <strong>LOW — AUTH BYPASS:</strong> the username field is placed straight into the query, so a login bypass via the username works with any password.
+        </div>
+        <?php elseif (showHints() && $diff === 'medium'): ?>
+        <div class="alert alert-warning" style="font-size:12px;margin-bottom:14px;">
+            🟠 <strong>MEDIUM:</strong> the password is hashed in PHP and enumeration is fixed, but the username is still concatenated into the query — the auth-bypass via the username field still applies.
         </div>
         <?php endif; ?>
 

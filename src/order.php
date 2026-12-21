@@ -1,11 +1,13 @@
 <?php
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/command_injection_setting.php';
 $pageTitle = 'Order Details';
 
 if (!isLoggedIn()) redirect('/login.php');
 
 $conn       = getDB();
+ensureAccessControlSetting($conn);
 $diff       = getDifficulty('bac');
 $order      = null;
 $items      = [];

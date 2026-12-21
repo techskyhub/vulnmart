@@ -186,7 +186,11 @@ include __DIR__ . '/includes/header.php';
 <?php if (showHints() && $diff === 'low'): ?>
 <div class="alert alert-warning" style="font-size:12px;margin-bottom:12px;">
     🔴 <strong>IDOR:</strong> <code>?user=admin</code> shows any user's profile without authorization.<br>
-    🔴 <strong>SQLi:</strong> <code>?user=admin' AND SLEEP(5)-- -</code> confirms blind injection.
+    🔴 <strong>SQLi:</strong> the <code>?user=</code> value is placed raw into the query — a time-based condition confirms blind injection.
+</div>
+<?php elseif (showHints() && $diff === 'medium'): ?>
+<div class="alert alert-warning" style="font-size:12px;margin-bottom:12px;">
+    🟠 <strong>MEDIUM:</strong> <code>real_escape_string()</code> blocks quote-based injection on <code>?user=</code>, but the IDOR remains — any username's profile is still viewable.
 </div>
 <?php endif; ?>
 
@@ -310,7 +314,7 @@ include __DIR__ . '/includes/header.php';
                 <?php if ($diff_upload === 'low'): ?>
                 <input type="file" name="photo" accept=".jpg,.png,.gif"
                        style="font-size:13px;display:block;margin-bottom:4px;">
-                <p style="font-size:11px;color:var(--text-muted);">Client-side filter only — bypassable via Burp</p>
+                <?php if (showHints()): ?><p style="font-size:11px;color:var(--text-muted);">Client-side filter only — bypassable by changing the filename/type in an intercepting proxy</p><?php endif; ?>
                 <?php else: ?>
                 <input type="file" name="photo" style="font-size:13px;display:block;margin-bottom:4px;">
                 <p style="font-size:11px;color:var(--text-muted);">Accepts JPG, PNG, GIF only (server-validated)</p>

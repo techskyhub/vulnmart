@@ -6,11 +6,45 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      proof:
+        condition: service_healthy
+    volumes:
+      - proof_socket:/run/vulnmart-lab:ro
     environment:
       - DB_HOST=db
       - DB_USER=vulnmart
       - DB_PASS=vulnmart123
       - DB_NAME=vulnmart
+
+  proof:
+    build:
+      context: .
+      dockerfile: deploy/proof-worker.Dockerfile
+    user: "33:33"
+    network_mode: none
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    pids_limit: 32
+    mem_limit: 128m
+    cpus: 0.50
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=8m,mode=1777
+    volumes:
+      - proof_socket:/run/vulnmart-lab
+    restart: "on-failure:3"
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(1); s.connect('/run/vulnmart-lab/proof.sock'); s.close()"
+      interval: 2s
+      timeout: 2s
+      retries: 20
+      start_period: 2s
 
   db:
     image: mysql:8.0
@@ -31,3 +65,4 @@ services:
 
 volumes:
   db_data:
+  proof_socket:
